@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mis bots</title>
+<meta name="theme-color" content="#090b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mis bots">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Inter:wght@400;600;800&display=swap">
+<style>
+/* VOICE: el panel de un trader de bolsillo, claro y sin adornos
+   IDEA: la misma oficina pixel art del PC, en una pantalla de móvil
+   PICTURE: la cifra de capital y su curva arriba, a todo el ancho
+   COLOUR/TYPE: noche #090b12, verde ganancia, rojo pérdida, rosa acento; Silkscreen + Inter
+   LAYOUT: una columna, pestañas abajo al alcance del pulgar */
+:root{color-scheme:dark;--bg:#090b12;--panel:#10131f;--panel2:#151a2a;--line:#232a40;--ink:#e8ebf4;--ink2:#8c95b0;--ink3:#5d6680;
+--good:#3ddc84;--bad:#ff5c6c;--warn:#ffb547;--acc:#ff4fa3;--goodbg:rgba(61,220,132,.12);--badbg:rgba(255,92,108,.13);--warnbg:rgba(255,181,71,.13);
+--px:"Silkscreen",ui-monospace,monospace;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:rgba(9,11,18,.92);backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+header h1{font:400 17px/1 var(--px);margin:0;flex:1;letter-spacing:.5px}
+header h1 b{color:var(--acc);font-weight:400}
+.btn{font:600 15px var(--sans);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+.btn:focus-visible,input:focus-visible,nav button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#14040c}
+.ico{width:44px;padding:0;display:grid;place-items:center}
+main{padding:14px 14px calc(env(safe-area-inset-bottom) + 88px);max-width:720px;margin:0 auto}
+.pill{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;font-size:14px;margin-bottom:12px}
+.pill.ok{background:var(--goodbg);color:var(--good)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.dot{width:10px;height:10px;border-radius:2px;background:currentColor;flex:none}
+.pill.ok .dot{animation:lat 1.6s steps(2) infinite}
+@keyframes lat{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pill.ok .dot{animation:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.lbl{font:400 12px/1.3 var(--px);color:var(--ink2);letter-spacing:.3px}
+.big{font:800 clamp(38px,11vw,52px)/1.05 var(--sans);letter-spacing:-1px;margin:6px 0 2px;white-space:nowrap}
+.big small{font-size:.42em;color:var(--ink2);font-weight:600;letter-spacing:0}
+.up{color:var(--good)}.down{color:var(--bad)}.mut{color:var(--ink2)}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);border-radius:10px;padding:10px}
+.stat .v{font:700 19px/1.25 var(--sans);white-space:nowrap}
+.fig{position:relative;height:190px;margin:10px -4px 0}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.bar{height:12px;background:var(--panel2);border-radius:3px;overflow:hidden;margin:8px 0 6px;position:relative}
+.bar i{display:block;height:100%;background:var(--good)}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.mesa{border-left:4px solid var(--c)}
+.mesa h3{margin:0;font:400 15px var(--px);color:var(--c);display:flex;justify-content:space-between;gap:8px}
+.mesa h3 span{font:600 13px var(--sans);color:var(--ink2)}
+.pos{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:8px 0;border-top:1px dashed var(--line)}
+.pos:first-of-type{border-top:0}
+.op{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.op:first-child{border-top:0}
+.op .m{font-weight:600}.op .r{text-align:right;font-weight:700;white-space:nowrap}.op .s{color:var(--ink2);font-size:13px}
+.ev{font-size:13px;color:var(--ink2);padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.ev:first-child{border-top:0}.ev time{color:var(--ink3);display:block;font-size:12px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(16,19,31,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:var(--ink3);font:400 11px var(--px);min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+nav button svg{width:22px;height:22px}
+nav button[aria-current=page]{color:var(--acc)}
+.view[hidden]{display:none}
+h2{font:400 15px var(--px);margin:6px 2px 10px;color:var(--ink2)}
+.setup p{color:var(--ink2);font-size:15px}
+.setup ol{padding-left:20px;font-size:15px}.setup li{margin-bottom:6px}
+input{width:100%;font:16px var(--sans);background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px;margin:8px 0 10px}
+.err{color:var(--bad);font-size:14px;min-height:1.5em}
+.foot{color:var(--ink3);font-size:12px;text-align:center;margin-top:16px}
+a{color:var(--acc)}
+.empty{color:var(--ink3);font-size:14px;padding:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mis <b>bots</b></h1>
+  <button class="btn ico" id="refrescar" aria-label="Actualizar">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+  </button>
+</header>
+
+<main>
+  <section id="setup" class="setup" hidden>
+    <div class="card">
+      <div class="lbl">Primera vez</div>
+      <h2 style="margin:8px 0;color:var(--ink);font-size:18px">Conecta la app con tus bots</h2>
+      <p>La app lee la foto que tus bots suben cada 5 minutos a tu GitHub. Necesita una clave de solo lectura. Solo se guarda en este móvil.</p>
+      <ol>
+        <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → nueva clave</a>.</li>
+        <li>Nombre: <b>app movil</b>. Caducidad: la que quieras (por ejemplo, 1 año).</li>
+        <li>En <b>Repository access</b>, elige <b>Only select repositories</b> y marca <b>empresa-trading</b>.</li>
+        <li>En <b>Permissions → Contents</b>, elige <b>Read-only</b>.</li>
+        <li>Pulsa <b>Generate token</b>, cópiala y pégala aquí:</li>
+      </ol>
+      <form id="fclave">
+        <input id="clave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="Clave de GitHub">
+        <div class="err" id="errclave"></div>
+        <button class="btn primary" style="width:100%">Conectar</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="v-resumen" class="view" hidden>
+    <div id="estado" class="pill warn"><span class="dot"></span><span id="estadotxt">Cargando…</span></div>
+    <div class="card">
+      <div class="lbl">Capital</div>
+      <div class="big" id="capital">—</div>
+      <div class="row"><span id="desde"></span><span id="hoy"></span></div>
+      <div class="fig"><svg id="curva" role="img" aria-label="Evolución del capital"></svg></div>
+    </div>
+    <div class="card">
+      <div class="lbl">Objetivo semanal</div>
+      <div class="row" style="margin-top:6px"><span id="obj"></span></div>
+      <div class="bar"><i id="objbar" style="width:0"></i><b id="objhoy" style="left:0"></b></div>
+      <div class="s mut" style="font-size:13px" id="objsub"></div>
+    </div>
+    <div class="grid">
+      <div class="stat"><div class="lbl">Operaciones</div><div class="v" id="nops">—</div></div>
+      <div class="stat"><div class="lbl">Aciertos</div><div class="v" id="win">—</div></div>
+      <div class="stat"><div class="lbl">Frente a BTC</div><div class="v" id="vsbtc">—</div></div>
+      <div class="stat"><div class="lbl">BTC</div><div class="v" id="btc">—</div></div>
+      <div class="stat"><div class="lbl">Invertido</div><div class="v" id="expo">—</div></div>
+      <div class="stat"><div class="lbl">Noticias</div><div class="v" id="noti">—</div></div>
+    </div>
+  </section>
+
+  <section id="v-mesas" class="view" hidden><h2>Mesas y posiciones abiertas</h2><div id="mesas"></div></section>
+  <section id="v-ops" class="view" hidden><h2>Últimas operaciones</h2><div class="card" id="ops"></div></section>
+  <section id="v-avisos" class="view" hidden>
+    <h2>Auditor general</h2><div class="card" id="hallazgos"></div>
+    <h2>Lo último que han hecho</h2><div class="card" id="eventos"></div>
+    <div style="text-align:center;margin-top:18px"><button class="btn" id="salir">Desconectar este móvil</button></div>
+  </section>
+  <div class="foot" id="pie"></div>
+</main>
+
+<nav id="nav" hidden>
+  <button data-v="resumen" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20h18v2H3zM5 12h3v7H5zm5-5h3v12h-3zm5 3h3v9h-3z"/></svg>Resumen</button>
+  <button data-v="mesas"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 8h20v3H2zm2 4h2v8H4zm14 0h2v8h-2zM7 3h10v4H7z"/></svg>Mesas</button>
+  <button data-v="ops"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18v3H3zm0 6.5h18v3H3zM3 17h18v3H3z"/></svg>Ops</button>
+  <button data-v="avisos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2h2v2h2v2h2v8h2v3H5v-3h2V6h2V4h2zm-1 17h4v3h-4z"/></svg>Avisos</button>
+</nav>
+
+<script>
+{
+const REPO = "maurocanoarranz02/empresa-trading";
+const URL_DATOS = `https://api.github.com/repos/${REPO}/contents/movil.json?ref=movil`;
+const COLOR = {"Tendencia":"#5b8cff","Reversión":"#b08cff","Ruptura":"#ff6fcf","Scalping":"#2ee6c8","Ballenas":"#38b6ff"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const nf = (x,d=2) => Number(x).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd = (x,signo) => x==null||isNaN(x) ? "—" : (signo && x>0 ? "+" : "") + nf(x) + " USDT";
+const pct = (x,signo=true) => x==null||isNaN(x) ? "—" : (signo && x>0 ? "+" : "") + nf(x*100) + " %";
+const precio = x => x==null ? "—" : x>=1000 ? nf(x,0) : x>=1 ? nf(x,2) : Number(x).toPrecision(4).replace(".",",");
+const cls = x => x>0 ? "up" : x<0 ? "down" : "mut";
+const fecha = s => { const t = Date.parse(String(s).replace(" ","T")); return isNaN(t) ? null : new Date(t); };
+const hora = s => { const d = fecha(s); return d ? d.toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : ""; };
+const hace = ms => { const m = Math.round(ms/60000); if (m < 1) return "ahora mismo"; if (m < 60) return `hace ${m} min`; const h = Math.floor(m/60); if (h < 48) return `hace ${h} h ${m%60 ? (m%60)+" min" : ""}`.trim(); return `hace ${Math.floor(h/24)} días`; };
+const corta = s => String(s||"").replace("/USDT","");
+
+let D = null, cargando = false, ultimoOk = 0;
+
+function vista(v){
+  for (const b of document.querySelectorAll("nav button")) { if (b.dataset.v===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }
+  for (const s of document.querySelectorAll(".view")) s.hidden = s.id !== "v-"+v;
+  ls.set("vista", v); scrollTo(0,0); if (v==="resumen") dibujar();
+}
+
+function pintar(){
+  if (!D) return;
+  const E = D.estado || {}, G = D.global || {};
+  // estado de los bots
+  const act = fecha(E.actualizado), edad = act ? Date.now() - act : Infinity;
+  const st = $("estado"), emer = E.riesgo?.emergencia || D.emergencia;
+  if (emer) { st.className = "pill bad"; $("estadotxt").textContent = emer==="vender_todo" ? "Botón de emergencia: vendiendo todo" : "Botón de emergencia: sin compras nuevas"; }
+  else if (edad < 15*60000) { st.className = "pill ok"; $("estadotxt").textContent = `Bots trabajando · último dato ${hace(edad)}`; }
+  else { st.className = edad < 3*3600000 ? "pill warn" : "pill bad"; $("estadotxt").textContent = `Sin datos nuevos ${hace(edad)}. ¿PC apagado o bots parados?`; }
+  // capital
+  const cap = E.capital, ini = E.capital_inicial;
+  $("capital").innerHTML = cap==null ? "—" : `${nf(cap)} <small>USDT</small>`;
+  const dif = cap - ini;
+  $("desde").innerHTML = ini ? `<span class="${cls(dif)}">${usd(dif,true)} (${pct(dif/ini)})</span> <span class="mut">desde el inicio</span>` : "";
+  const rd = E.riesgo?.resultado_dia;
+  $("hoy").innerHTML = rd==null ? "" : `<span class="${cls(rd)}">${pct(rd)}</span> <span class="mut">hoy</span>`;
+  // objetivo
+  const O = E.objetivo_semanal || {};
+  if (O.objetivo) {
+    const r = O.rendimiento||0, f = Math.max(0, Math.min(1, r/O.objetivo)), h = Math.max(0, Math.min(1, (O.esperado_hoy||0)/O.objetivo));
+    $("obj").innerHTML = `<b class="${cls(r)}">${pct(r)}</b>&nbsp;<span class="mut">de ${pct(O.objetivo,false)} esta semana · día ${Math.min(7,Math.floor((O.dias||0))+1)} de 7</span>`;
+    $("objbar").style.width = (f*100)+"%"; $("objbar").style.background = r >= (O.esperado_hoy||0) ? "var(--good)" : "var(--warn)";
+    $("objhoy").style.left = `calc(${h*100}% - 1px)`;
+    $("objsub").textContent = r >= (O.esperado_hoy||0) ? `Vamos al ritmo: hoy tocaba ${pct(O.esperado_hoy)}.` : `Por detrás del ritmo: hoy tocaba ${pct(O.esperado_hoy)}.`;
+  } else { $("obj").textContent = "Sin datos del objetivo"; $("objsub").textContent = ""; }
+  // cifras
+  $("nops").textContent = nf(G.ops||0,0);
+  $("win").textContent = G.winrate==null ? "—" : pct(G.winrate,false);
+  const ref = E.referencia?.semana;
+  $("vsbtc").innerHTML = ref ? `<span class="${cls(ref.diferencia)}">${pct(ref.diferencia)}</span>` : "—";
+  $("btc").textContent = E.precio ? nf(E.precio,0) : "—";
+  $("expo").textContent = E.riesgo ? pct(E.riesgo.exposicion_total,false) : "—";
+  const N = E.noticias; $("noti").innerHTML = N ? `<span class="${cls(N.puntuacion)}">${esc(N.nivel||"")}</span>` : "—";
+  // mesas
+  const pm = D.por_mesa || {};
+  $("mesas").innerHTML = (E.mesas||[]).map(m => {
+    const s = pm[m.mesa] || {}, c = COLOR[m.mesa] || "#9aa3bd", pos = m.posiciones || [];
+    const lat = pos.reduce((a,p)=>a+(p.pnl_latente||0),0);
+    return `<div class="card mesa" style="--c:${c}">
+      <h3>${esc(m.mesa)}<span>${pct(m.peso,false)} del capital${m.suspendida ? " · suspendida" : ""}</span></h3>
+      <div class="row" style="margin:8px 0 6px">
+        <span>${nf(s.ops||0,0)} ops</span>
+        <span class="mut">aciertos ${s.winrate==null ? "—" : pct(s.winrate,false)}</span>
+        <span class="${cls(s.pnl)}">${usd(s.pnl||0,true)}</span>
+      </div>
+      ${pos.length ? pos.map(p => `<div class="pos"><span><b>${esc(corta(p.moneda))}</b> <span class="mut">a ${precio(p.entrada)} · stop ${precio(p.stop)}</span></span><span class="${cls(p.pnl_latente)}">${usd(p.pnl_latente,true)}</span></div>`).join("")
+        : `<div class="empty">Sin posiciones abiertas</div>`}
+      ${pos.length > 1 ? `<div class="pos"><span class="mut">Total abierto</span><b class="${cls(lat)}">${usd(lat,true)}</b></div>` : ""}
+    </div>`; }).join("") || `<div class="card empty">Sin datos de las mesas</div>`;
+  const sala = E.sala_scalping;
+  if (sala && sala.turbo) $("mesas").insertAdjacentHTML("beforeend", `<div class="card"><div class="lbl">Sala de Scalping turbo</div><div class="row" style="margin-top:6px"><span>mira cada ${esc(sala.cada_s)} s</span><span>cierra a los ${esc(sala.cierre_s)} s</span><span>objetivo ${pct(sala.objetivo,false)} · stop ${pct(sala.stop,false)}</span></div><div class="s mut" style="font-size:13px;margin-top:6px">Explorador: ${esc((sala.explorador||[]).map(corta).join(", ") || "—")}</div></div>`);
+  const SC = E.scalping_comisiones_reales;
+  if (SC && SC.desde_1min) $("mesas").insertAdjacentHTML("beforeend", `<div class="card"><div class="lbl">Scalping con comisiones reales</div><div class="row" style="margin-top:6px"><span>Testnet: <b class="${cls(SC.desde_1min.resultado_testnet)}">${usd(SC.desde_1min.resultado_testnet,true)}</b></span><span>Con comisiones de verdad: <b class="${cls(SC.desde_1min.con_comisiones_reales)}">${usd(SC.desde_1min.con_comisiones_reales,true)}</b></span></div></div>`);
+  // operaciones
+  $("ops").innerHTML = (D.operaciones||[]).filter(o => !["Ajuste testnet","Reinicio testnet"].includes(o.mesa)).map(o => `<div class="op">
+      <span class="m"><span style="color:${COLOR[o.mesa]||"#9aa3bd"}">■</span> ${esc(corta(o.moneda))} <span class="mut" style="font-weight:400">· ${esc(o.mesa)}</span></span>
+      <span class="r ${cls(o.pnl)}">${usd(o.pnl,true)}</span>
+      <span class="s">${precio(o.precio_entrada)} → ${precio(o.precio_salida)} · ${esc(o.motivo)}</span>
+      <span class="s" style="text-align:right">${hora(o.salida)}</span></div>`).join("") || `<div class="empty">Todavía no hay operaciones cerradas</div>`;
+  // avisos
+  $("hallazgos").innerHTML = (D.hallazgos||[]).length ? D.hallazgos.map(h => `<div class="ev"><time>${hora(h.fecha)} · ${esc(h.gravedad)}</time>${esc(h.area)}: ${esc(h.mensaje)}</div>`).join("") : `<div class="empty">Sin avisos. Todo en orden.</div>`;
+  $("eventos").innerHTML = (D.eventos||[]).map(l => { const m = String(l).match(/^(\S+ \S+)\s+(.*)$/); return `<div class="ev"><time>${m ? hora(m[1]) : ""}</time>${esc(m ? m[2] : l)}</div>`; }).join("") || `<div class="empty">Sin eventos</div>`;
+  $("pie").textContent = `Foto de los bots: ${act ? act.toLocaleString("es-ES") : "—"} · se actualiza sola cada minuto mientras la app está abierta`;
+  dibujar();
+}
+
+function dibujar(){
+  const s = $("curva"); if (!D || !s.clientWidth) return;
+  const W = s.clientWidth, H = s.clientHeight, E = D.estado || {};
+  const pts = (D.equity||[]).map(p => [fecha(p[0])?.getTime(), +p[1]]).filter(p => p[0] && !isNaN(p[1]));
+  const ta = fecha(E.actualizado)?.getTime();
+  if (ta && E.capital != null && (!pts.length || ta > pts[pts.length-1][0])) pts.push([ta, E.capital]);
+  if (pts.length < 2) { s.innerHTML = `<text x="${W/2}" y="${H/2}" fill="#5d6680" font-size="13" text-anchor="middle">La curva aparece tras unas horas</text>`; return; }
+  const x0 = pts[0][0], x1 = pts[pts.length-1][0], ys = pts.map(p=>p[1]);
+  let lo = Math.min(...ys, E.capital_inicial ?? Infinity), hi = Math.max(...ys, E.capital_inicial ?? -Infinity);
+  const pad = (hi-lo)*0.12 || 0.5; lo -= pad; hi += pad;
+  const L = 6, R = W-52, T = 8, B = H-22;
+  const X = t => L + (t-x0)/(x1-x0||1)*(R-L), Y = v => B - (v-lo)/(hi-lo)*(B-T);
+  const linea = pts.map((p,i) => `${i?"L":"M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+  const up = pts[pts.length-1][1] >= (E.capital_inicial ?? pts[0][1]), col = up ? "#3ddc84" : "#ff5c6c";
+  const yi = E.capital_inicial != null ? Y(E.capital_inicial) : null;
+  const ticks = [hi-pad, (hi+lo)/2, lo+pad].map(v => `<text x="${W-2}" y="${Y(v)+4}" fill="#5d6680" font-size="11" text-anchor="end">${nf(v)}</text>`).join("");
+  const f0 = new Date(x0), f1 = new Date(x1), fmt = d => d.toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  s.innerHTML = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    ${yi!=null ? `<line x1="${L}" x2="${R}" y1="${yi}" y2="${yi}" stroke="#5d6680" stroke-dasharray="3 4"/>` : ""}
+    <path d="${linea}L${X(x1)},${B}L${X(x0)},${B}Z" fill="url(#g)"/>
+    <path d="${linea}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="${X(x1)-4}" y="${Y(pts[pts.length-1][1])-4}" width="8" height="8" fill="${col}"/>
+    ${W > 300 ? ticks : ""}
+    <text x="${L}" y="${H-4}" fill="#5d6680" font-size="11">${fmt(f0)}</text><text x="${R}" y="${H-4}" fill="#5d6680" font-size="11" text-anchor="end">${fmt(f1)}</text>`;
+}
+
+async function cargar(manual){
+  const token = ls.get("bots_token");
+  if (!token || cargando) return;
+  cargando = true; $("refrescar").style.opacity = .4;
+  try {
+    const r = await fetch(URL_DATOS + "&_=" + Date.now(), {headers:{Authorization:`Bearer ${token}`, Accept:"application/vnd.github.raw+json"}, cache:"no-store"});
+    if (r.status === 401) throw new Error("La clave de GitHub no vale o ha caducado. Pulsa «Desconectar este móvil» (en Avisos) y pon una nueva.");
+    if (r.status === 404) throw new Error("Aún no hay foto de los bots (o la clave no tiene acceso a empresa-trading). Los bots la suben cada 5 min.");
+    if (!r.ok) throw new Error(`GitHub respondió ${r.status}. Se reintenta en un minuto.`);
+    D = await r.json(); ultimoOk = Date.now(); ls.set("bots_ultimo", JSON.stringify(D));
+    pintar();
+  } catch (e) {
+    const msg = e instanceof TypeError ? "Sin conexión. Enseño la última foto guardada." : e.message;
+    if (!D) { $("estado").className = "pill bad"; $("estadotxt").textContent = msg; }
+    else if (manual) { $("pie").textContent = msg; }
+  } finally { cargando = false; $("refrescar").style.opacity = 1; }
+}
+
+function arrancar(){
+  const token = ls.get("bots_token");
+  $("setup").hidden = !!token; $("nav").hidden = !token;
+  if (!token) { for (const s of document.querySelectorAll(".view")) s.hidden = true; $("pie").textContent = ""; return; }
+  try { const g = ls.get("bots_ultimo"); if (g) { D = JSON.parse(g); } } catch(e) {}
+  vista(ls.get("vista") || "resumen"); pintar(); cargar();
+}
+
+$("fclave").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const t = $("clave").value.trim();
+  if (!/^(github_pat_|ghp_)\w+$/.test(t)) { $("errclave").textContent = "Eso no parece una clave de GitHub (empieza por github_pat_)."; return; }
+  $("errclave").textContent = "Comprobando…";
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}`, {headers:{Authorization:`Bearer ${t}`}});
+    if (!r.ok) { $("errclave").textContent = r.status===401 ? "GitHub dice que la clave no vale. Cópiala otra vez." : "La clave no tiene acceso a empresa-trading. Revisa el paso 3."; return; }
+  } catch(e) { $("errclave").textContent = "Sin conexión. Inténtalo otra vez."; return; }
+  ls.set("bots_token", t); $("clave").value = ""; $("errclave").textContent = ""; arrancar();
+});
+$("salir").addEventListener("click", () => { ls.del("bots_token"); ls.del("bots_ultimo"); D = null; arrancar(); });
+$("refrescar").addEventListener("click", () => cargar(true));
+for (const b of document.querySelectorAll("nav button")) b.addEventListener("click", () => vista(b.dataset.v));
+const ro = new ResizeObserver(dibujar); ro.observe($("curva"));
+setInterval(() => { if (!document.hidden) cargar(); }, 60000);
+setInterval(() => { if (D) pintar(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - ultimoOk > 30000) cargar(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+arrancar();
+}
+</script>
+</body>
+</html>
